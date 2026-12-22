@@ -29,3 +29,7 @@ SHOW SESSION STATUS WHERE Variable_name IN ('Handler_read_key','Handler_read_nex
 "
 ```
 *(보고 시에는 반드시 전후 차이값과 실제 실행 출력 원문을 함께 제시한다.)*
+
+## 4. 실측으로 확인된 환경 주의사항
+- **Windows PowerShell 5.1 UTF-8 깨짐 방지**: SQL 파일을 컨테이너로 적용할 때 `Get-Content | docker exec -i` 파이프를 쓰면 한글 코멘트가 `??`로 손상될 수 있다. 반드시 `docker cp <파일> gomets-mysql:/tmp/<파일>` 후 컨테이너 내부에서 `mysql --default-character-set=utf8mb4 -e "SOURCE /tmp/<파일>;"`로 적용한다.
+- **파티션 프루닝 필수 조건**: `statcast_pitches`는 `RANGE COLUMNS (game_date)`로 파티셔닝되어 있어 `WHERE game_year = 2025` 단독 조회 시 6개 전체 파티션(`p2022~pmax`)을 스캔한다. 실서비스 조회는 반드시 `game_date BETWEEN ...` 조건을 포함한다.

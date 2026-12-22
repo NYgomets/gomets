@@ -1,0 +1,16 @@
+{
+  "gomets-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/guard_command.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
