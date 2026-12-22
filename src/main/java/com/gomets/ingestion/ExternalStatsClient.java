@@ -1,5 +1,10 @@
 package com.gomets.ingestion;
 
+import java.net.http.HttpClient;
+import java.time.Duration;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -8,10 +13,25 @@ public class ExternalStatsClient {
 
 	private final RestClient restClient;
 
+	@Autowired
 	public ExternalStatsClient() {
-		this.restClient = RestClient.builder()
+		this(RestClient.builder().requestFactory(defaultRequestFactory()));
+	}
+
+	/** Package-private constructor for {@code MockRestServiceServer} / unit testing. */
+	ExternalStatsClient(RestClient.Builder builder) {
+		this.restClient = builder
 				.defaultHeader("User-Agent", "gomets-ingestion/1.0")
 				.build();
+	}
+
+	private static JdkClientHttpRequestFactory defaultRequestFactory() {
+		HttpClient httpClient = HttpClient.newBuilder()
+				.connectTimeout(Duration.ofSeconds(10))
+				.build();
+		JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
+		factory.setReadTimeout(Duration.ofSeconds(30));
+		return factory;
 	}
 
 	public String fetchMlbTeams() {

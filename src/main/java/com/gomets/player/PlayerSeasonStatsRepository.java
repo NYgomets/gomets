@@ -1,13 +1,17 @@
 package com.gomets.player;
 
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.sql.Types;
 import java.util.List;
 
 import com.gomets.player.PlayerModels.PlayerSeasonStatResponse;
 import com.gomets.player.PlayerModels.SeasonStatRecord;
+import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class PlayerSeasonStatsRepository {
@@ -55,42 +59,52 @@ public class PlayerSeasonStatsRepository {
 		this.jdbcClient = jdbcClient;
 	}
 
+	@Transactional
 	public int batchUpsert(List<SeasonStatRecord> stats) {
 		if (stats.isEmpty()) {
 			return 0;
 		}
-		jdbcTemplate.batchUpdate(UPSERT_SQL, stats, 200, (ps, s) -> {
-			ps.setLong(1, s.playerId());
-			ps.setInt(2, s.gameYear());
-			ps.setString(3, s.statGroup());
-			if (s.teamId() != null) {
-				ps.setInt(4, s.teamId());
-			} else {
-				ps.setNull(4, Types.INTEGER);
+		jdbcTemplate.batchUpdate(UPSERT_SQL, new BatchPreparedStatementSetter() {
+			@Override
+			public void setValues(PreparedStatement ps, int i) throws SQLException {
+				SeasonStatRecord s = stats.get(i);
+				ps.setLong(1, s.playerId());
+				ps.setInt(2, s.gameYear());
+				ps.setString(3, s.statGroup());
+				if (s.teamId() != null) {
+					ps.setInt(4, s.teamId());
+				} else {
+					ps.setNull(4, Types.INTEGER);
+				}
+				ps.setInt(5, s.numTeams());
+				ps.setInt(6, s.gamesPlayed());
+				ps.setInt(7, s.plateAppearances());
+				ps.setInt(8, s.atBats());
+				ps.setInt(9, s.hits());
+				ps.setInt(10, s.homeRuns());
+				ps.setInt(11, s.rbi());
+				ps.setInt(12, s.strikeouts());
+				ps.setInt(13, s.walks());
+				ps.setBigDecimal(14, s.avg());
+				ps.setBigDecimal(15, s.obp());
+				ps.setBigDecimal(16, s.slg());
+				ps.setBigDecimal(17, s.ops());
+				ps.setInt(18, s.gamesStarted());
+				ps.setInt(19, s.outsPitched());
+				ps.setInt(20, s.earnedRuns());
+				ps.setInt(21, s.wins());
+				ps.setInt(22, s.losses());
+				ps.setInt(23, s.saves());
+				ps.setInt(24, s.holds());
+				ps.setInt(25, s.battersFaced());
+				ps.setBigDecimal(26, s.era());
+				ps.setBigDecimal(27, s.whip());
 			}
-			ps.setInt(5, s.numTeams());
-			ps.setInt(6, s.gamesPlayed());
-			ps.setInt(7, s.plateAppearances());
-			ps.setInt(8, s.atBats());
-			ps.setInt(9, s.hits());
-			ps.setInt(10, s.homeRuns());
-			ps.setInt(11, s.rbi());
-			ps.setInt(12, s.strikeouts());
-			ps.setInt(13, s.walks());
-			ps.setBigDecimal(14, s.avg());
-			ps.setBigDecimal(15, s.obp());
-			ps.setBigDecimal(16, s.slg());
-			ps.setBigDecimal(17, s.ops());
-			ps.setInt(18, s.gamesStarted());
-			ps.setInt(19, s.outsPitched());
-			ps.setInt(20, s.earnedRuns());
-			ps.setInt(21, s.wins());
-			ps.setInt(22, s.losses());
-			ps.setInt(23, s.saves());
-			ps.setInt(24, s.holds());
-			ps.setInt(25, s.battersFaced());
-			ps.setBigDecimal(26, s.era());
-			ps.setBigDecimal(27, s.whip());
+
+			@Override
+			public int getBatchSize() {
+				return stats.size();
+			}
 		});
 		return stats.size();
 	}

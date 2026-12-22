@@ -42,6 +42,9 @@ public class PlayerEntity {
 	@Column(name = "active", nullable = false)
 	private boolean active;
 
+	@Column(name = "latest_season_year")
+	private Short latestSeasonYear;
+
 	@Column(name = "updated_at", insertable = false, updatable = false)
 	private Instant updatedAt;
 
@@ -50,7 +53,7 @@ public class PlayerEntity {
 
 	public PlayerEntity(Long playerId, String nameEn, String nameKo, String nameChosung,
 			String primaryPos, String batSide, String pitchHand,
-			Integer currentTeamId, String currentTeam, boolean active) {
+			Integer currentTeamId, String currentTeam, boolean active, int seasonYear) {
 		this.playerId = playerId;
 		this.nameEn = nameEn;
 		this.nameKo = nameKo;
@@ -61,22 +64,31 @@ public class PlayerEntity {
 		this.currentTeamId = currentTeamId;
 		this.currentTeam = currentTeam;
 		this.active = active;
+		this.latestSeasonYear = (short) seasonYear;
 	}
 
+	/**
+	 * Updates current-state fields only when {@code seasonYear} is equal to or newer than
+	 * {@code latestSeasonYear}, preventing older-season backfills from overwriting newer team/pos.
+	 */
 	public void updateFromSource(String nameEn, String nameKo, String nameChosung,
 			String primaryPos, String batSide, String pitchHand,
-			Integer currentTeamId, String currentTeam, boolean active) {
-		this.nameEn = nameEn;
+			Integer currentTeamId, String currentTeam, boolean active, int seasonYear) {
 		if (nameKo != null) {
 			this.nameKo = nameKo;
 			this.nameChosung = nameChosung;
 		}
+		if (this.latestSeasonYear != null && seasonYear < this.latestSeasonYear) {
+			return;
+		}
+		this.nameEn = nameEn;
 		this.primaryPos = primaryPos;
 		this.batSide = batSide;
 		this.pitchHand = pitchHand;
 		this.currentTeamId = currentTeamId;
 		this.currentTeam = currentTeam;
 		this.active = active;
+		this.latestSeasonYear = (short) seasonYear;
 	}
 
 	public Long getPlayerId() {
@@ -117,5 +129,9 @@ public class PlayerEntity {
 
 	public boolean isActive() {
 		return active;
+	}
+
+	public Short getLatestSeasonYear() {
+		return latestSeasonYear;
 	}
 }

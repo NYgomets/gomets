@@ -260,7 +260,11 @@ public final class SeasonIngestionParsers {
 		if (clean == null) {
 			return null;
 		}
-		return Long.parseLong(clean);
+		try {
+			return Long.parseLong(clean);
+		} catch (NumberFormatException ex) {
+			return null;
+		}
 	}
 
 	private static Integer intOrNull(String value) {
@@ -268,7 +272,11 @@ public final class SeasonIngestionParsers {
 		if (clean == null) {
 			return null;
 		}
-		return Integer.parseInt(clean);
+		try {
+			return Integer.parseInt(clean);
+		} catch (NumberFormatException ex) {
+			return null;
+		}
 	}
 
 	private static Integer percentIntOrNull(String value) {
@@ -277,7 +285,14 @@ public final class SeasonIngestionParsers {
 			return null;
 		}
 		String stripped = clean.endsWith("%") ? clean.substring(0, clean.length() - 1).trim() : clean;
-		return stripped.isEmpty() ? null : Integer.parseInt(stripped);
+		if (stripped.isEmpty()) {
+			return null;
+		}
+		try {
+			return Integer.parseInt(stripped);
+		} catch (NumberFormatException ex) {
+			return null;
+		}
 	}
 
 	private static BigDecimal decimalOrNull(String value) {
