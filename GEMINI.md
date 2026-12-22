@@ -7,7 +7,7 @@
 - **마이그레이션 네이밍**: `V1__init.sql`은 기존 초기 스키마로 불변 유지하며, 이후 새 마이그레이션은 충돌을 피하기 위해 타임스탬프 형식(`VyyyyMMddHHmmss__<설명>.sql`)으로만 추가한다.
 
 ## 2. 아키텍처 & 코드 무결성
-- **모듈 경계**: `player`, `contract`, `ingestion`, `analytics` 모듈 간 경계를 엄격히 유지하며 순환 참조를 금지한다.
+- **모듈 경계**: `player`, `savant`, `contract`, `ingestion`, `analytics`, `common` 모듈 간 경계를 엄격히 유지하며(`web`→`persistence`, 타 모듈 `persistence` 직접 참조, 순환 참조 금지) ArchUnit `ModuleBoundaryTest`로 강제한다. (`docs/adr/adr-002-layered-module-boundaries.md`)
 - **기존 코드 우선 재사용**: 새 클래스·쿼리·API를 추가하기 전에 기존 Service/Repository를 먼저 검색해 확장한다. 중복 로직, 빈 스텁(stub), 기존 흐름을 우회하는 임시 분기를 추가하지 않는다.
 - **불필요한 복잡성 금지**: `docs/`에서 실측된 병목 근거가 없는 한 Kafka, Elasticsearch, 분산락 등을 미리 도입하지 않는다.
 
