@@ -1,0 +1,35 @@
+# 운영(prod) Compose 오버라이드 뼈대
+# 사용: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# 주의: 엔진 버전(mysql:8.0, redis:7-alpine)·charset(utf8mb4_unicode_ci)·TZ(UTC)는 base와 동일하게 유지한다.
+# 주의: docker/mysql/init/01-init.sql의 dev Read-Only 계정 비밀번호는 운영 환경에서 별도 프로비저닝/회전해야 한다.
+services:
+  mysql:
+    ports: !reset []
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
+      MYSQL_USER: ${MYSQL_USER:?MYSQL_USER is required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=${MYSQL_BUFFER_POOL_SIZE:-2G}
+      - --local-infile=0
+      - --slow-query-log=1
+      - --long-query-time=0.5
+    mem_limit: ${MYSQL_MEM_LIMIT:-4g}
+    cpus: "${MYSQL_CPUS:-2.0}"
+
+  redis:
+    ports: !reset []
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+      - --maxmemory
+      - ${REDIS_MAXMEMORY:-512mb}
+      - --maxmemory-policy
+      - allkeys-lru
+    mem_limit: ${REDIS_MEM_LIMIT:-768m}
+    cpus: "${REDIS_CPUS:-1.0}"
