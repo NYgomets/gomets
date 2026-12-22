@@ -32,7 +32,8 @@
 
 ## 5. 확정된 구현·하네스 기준 (v1)
 - **빌드 도구 & 프레임워크**: Gradle Groovy DSL (`build.gradle`, Gradle Wrapper `9.9.4`), Spring Boot `4.2.1`, Java `25.0.2`, 단일 모듈 (`com.gomets.{player,contract,ingestion,analytics,common}`) + ArchUnit `1.5.1` 경계 검증
-- **스키마 마이그레이션**: Flyway (`src/main/resources/db/migration/V1__init.sql`, [schema.sql](schema.sql)과 동기화, `ddl-auto: validate`). 기존 로컬 DB는 `local` 프로파일의 `baseline-on-migrate: true` (`baseline-version: 1`)로 안전하게 수용하고 `prod`는 `false`로 엄격 관리
+- **스키마 마이그레이션**: Flyway (`src/main/resources/db/migration/` 단일 진실 공급원, `ddl-auto: validate`). 초기 [V1__init.sql](../src/main/resources/db/migration/V1__init.sql)은 불변 유지하고 이후 마이그레이션은 `VyyyyMMddHHmmss__<설명>.sql` 형식으로 추가한다. 기존 로컬 DB는 `local` 프로파일의 `baseline-on-migrate: true` (`baseline-version: 1`)로 수용하고 `prod`는 `false`로 엄격 관리
+- **설계 결정 & 릴리스 문서**: [docs/adr/](adr/) (`adr-000-template.md`), [docs/릴리스규칙.md](릴리스규칙.md) (`develop` → `main` merge commit = `v*` 릴리스 태그)
 - **DB 접근 계층 (역할 분리 하이브리드)**:
   - **JPA (`OSIV=false`)**: 소량 CRUD·상태 관리 테이블 (`players`, `player_contracts`, `ingestion_checkpoints`)
   - **`JdbcClient` / `JdbcTemplate.batchUpdate`**: 대량 배치·Upsert·동적 스플릿 집계 테이블 (`statcast_pitches`, `player_season_stats`, `savant_percentiles`)

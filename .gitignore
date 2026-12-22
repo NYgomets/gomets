@@ -1,11 +1,37 @@
+# Gradle
 .gradle/
 build/
-target/
-out/
+
+# Java compiler and JVM diagnostics
+*.class
+hs_err_pid*
+replay_pid*
+*.hprof
+
+# IDE and editor files
 .idea/
 *.iml
-.env
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+target/
+out/
+bin/
+
+# Local runtime and environment files
 *.log
+.env
+.env.*
+!.env.example
+
+# OS files
 .DS_Store
 Thumbs.db
+
+# Raw datasets and local SQL dumps/artifacts
 data/
+*.sql.gz
+dump.sql
+scripts/archived-*.sql

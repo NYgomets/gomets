@@ -12,6 +12,16 @@ spring:
       host: ${REDIS_HOST}
       port: ${REDIS_PORT:6379}
       password: ${REDIS_PASSWORD:}
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+      include-binding-errors: never
+
+server:
+  shutdown: graceful
 
 management:
   endpoint:

@@ -1,6 +1,6 @@
 ---
 name: schema-backtrack-check
-description: 스키마(schema.sql), 수집 파이프라인, SQL 쿼리를 작성·수정한 뒤 사용자에게 보고하기 전에 의무적으로 수행하는 4단계 역추적(백트래킹) 검증 절차.
+description: 스키마(Flyway 마이그레이션 SQL), 수집 파이프라인, SQL 쿼리를 작성·수정한 뒤 사용자에게 보고하기 전에 의무적으로 수행하는 4단계 역추적(백트래킹) 검증 절차.
 ---
 
 # 스키마 & 설계 자동 백트래킹 검증 체크리스트
@@ -22,4 +22,4 @@ description: 스키마(schema.sql), 수집 파이프라인, SQL 쿼리를 작성
 - 파티션 테이블의 PK/Unique Key에 파티션 키가 포함되어 있으며, 날짜 정정 시 고아 행(orphan row)이 남지 않는 처리 규칙(`game_pk` 단위 교체 등)이 있는가?
 
 ## 4. 실물 실행 확인 (MySQL 구동 시)
-- `gomets-mysql`이 실행 중이면 `docs/schema.sql` 적용 에러 여부와 `mysql-explain-check` 스킬을 통한 `EXPLAIN FORMAT=JSON` 결과를 직접 확인한다. (미구동 상태라면 검증 범위의 한계를 명시한다.)
+- `gomets-mysql`이 실행 중이면 Flyway 마이그레이션(`src/main/resources/db/migration/*.sql`) 적용 에러 여부와 `mysql-explain-check` 스킬을 통한 `EXPLAIN FORMAT=JSON` 결과를 직접 확인한다. (미구동 상태라면 검증 범위의 한계를 명시한다.)
