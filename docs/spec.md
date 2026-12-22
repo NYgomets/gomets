@@ -31,11 +31,12 @@
 3. **Cache Stampede & Rate Limit 검증**: 제한된 Docker RAM/CPU 상한 환경에서 특정 선수 조회 스파이크 시 방어 동작 실측
 
 ## 5. 확정된 구현·하네스 기준 (v1)
-- **빌드 도구**: Gradle Groovy DSL (`build.gradle`, Gradle Wrapper 사용, 로컬 Java `25.0.2`)
+- **빌드 도구 & 프레임워크**: Gradle Groovy DSL (`build.gradle`, Gradle Wrapper `9.9.4`), Spring Boot `4.2.1`, Java `25.0.2`, 단일 모듈 (`com.gomets.{player,contract,ingestion,analytics,common}`) + ArchUnit `1.5.1` 경계 검증
+- **스키마 마이그레이션**: Flyway (`src/main/resources/db/migration/V1__init.sql`, [schema.sql](schema.sql)과 동기화, `ddl-auto: validate`). 기존 로컬 DB는 `local` 프로파일의 `baseline-on-migrate: true` (`baseline-version: 1`)로 안전하게 수용하고 `prod`는 `false`로 엄격 관리
 - **DB 접근 계층 (역할 분리 하이브리드)**:
   - **JPA (`OSIV=false`)**: 소량 CRUD·상태 관리 테이블 (`players`, `player_contracts`, `ingestion_checkpoints`)
   - **`JdbcClient` / `JdbcTemplate.batchUpdate`**: 대량 배치·Upsert·동적 스플릿 집계 테이블 (`statcast_pitches`, `player_season_stats`, `savant_percentiles`)
 - **MCP 전략**: `Context7` 단독 유지 (MySQL 실행계획·스키마 검증은 `gomets_ro` + `mysql-explain-check` 스킬로 처리)
-- **하네스 1단계 (경량)**: `.agents/hooks.json`의 `PreToolUse` 파괴적 명령 안전 가드(`force_ask`) + `GEMINI.md` 자동 백트래킹 규칙 + 온디맨드 스킬 2종 (`schema-backtrack-check`, `mysql-explain-check`)
-  - *(하네스 2단계 예정: Slice 1~2 착수 시 ArchUnit 모듈 경계 테스트 및 Golden Dataset 픽스처 추가)*
-- **환경 분리 원칙**: 엔진·버전·문자셋·타임존·스키마는 `dev`/`prod` 동일 유지, 시크릿·포트 노출·데이터 규모·리소스 상한은 프로파일/Compose 오버라이드로 분리
+- **하네스 1단계 (경량) + ArchUnit**: `.agents/hooks.json`의 `PreToolUse` 파괴적 명령 안전 가드(`force_ask`) + `GEMINI.md` 자동 백트래킹 규칙 + 온디맨드 스킬 2종 (`schema-backtrack-check`, `mysql-explain-check`) + `ModuleBoundaryTest`
+  - *(하네스 2단계 예정: Slice 2 착수 시 Golden Dataset 픽스처 추가)*
+- **환경 분리 원칙**: 엔진·버전·문자셋·타임존·스키마는 `dev`/`prod` 동일 유지, 시크릿·포트 노출·데이터 규모·리소스 상한은 Spring 프로파일(`local`/`prod`), `.env.example`, `docker-compose.prod.yml` 오버라이드로 분리
