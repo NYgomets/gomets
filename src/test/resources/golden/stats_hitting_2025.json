@@ -1,0 +1,37 @@
+{
+  "stats": [
+    {
+      "splits": [
+        {
+          "player": {"id": 660271, "fullName": "Shohei Ohtani"},
+          "team": {"id": 119, "name": "Los Angeles Dodgers"},
+          "stat": {
+            "gamesPlayed": 158, "plateAppearances": 727, "atBats": 611, "hits": 172,
+            "homeRuns": 55, "rbi": 102, "strikeOuts": 187, "baseOnBalls": 109,
+            "avg": ".282", "obp": ".392", "slg": ".622", "ops": "1.014"
+          }
+        },
+        {
+          "player": {"id": 609280, "fullName": "Miguel Andujar"},
+          "team": {"id": 113, "name": "Cincinnati Reds"},
+          "numTeams": 2,
+          "stat": {
+            "gamesPlayed": 94, "plateAppearances": 350, "atBats": 321, "hits": 102,
+            "homeRuns": 10, "rbi": 44, "strikeOuts": 48, "baseOnBalls": 20,
+            "avg": ".318", "obp": ".352", "slg": ".470", "ops": ".822"
+          }
+        },
+        {
+          "player": {"id": 609280, "fullName": "Miguel Andujar"},
+          "team": {"id": 133, "name": "Athletics"},
+          "numTeams": 1,
+          "stat": {
+            "gamesPlayed": 60, "plateAppearances": 220, "atBats": 200, "hits": 60,
+            "homeRuns": 6, "rbi": 25, "strikeOuts": 30, "baseOnBalls": 12,
+            "avg": ".300", "obp": ".330", "slg": ".440", "ops": ".770"
+          }
+        }
+      ]
+    }
+  ]
+}
