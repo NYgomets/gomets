@@ -38,6 +38,6 @@
   - **JPA (`OSIV=false`)**: 소량 CRUD·상태 관리 테이블 (`players`, `player_contracts`, `ingestion_checkpoints`)
   - **`JdbcClient` / `JdbcTemplate.batchUpdate`**: 대량 배치·Upsert·동적 스플릿 집계 테이블 (`statcast_pitches`, `player_season_stats`, `savant_percentiles`)
 - **MCP 전략**: `Context7` 단독 유지 (MySQL 실행계획·스키마 검증은 `gomets_ro` + `mysql-explain-check` 스킬로 처리)
-- **하네스 1단계 (경량) + ArchUnit**: `.agents/hooks.json`의 `PreToolUse` 파괴적 명령 안전 가드(`force_ask`) + `GEMINI.md` 자동 백트래킹 규칙 + 온디맨드 스킬 2종 (`schema-backtrack-check`, `mysql-explain-check`) + `ModuleBoundaryTest`
-  - *(하네스 2단계 예정: Slice 2 착수 시 Golden Dataset 픽스처 추가)*
+- **하네스 1단계 (경량) + ArchUnit + Golden Dataset**: `.agents/hooks.json`의 `PreToolUse` 파괴적 명령 안전 가드(`force_ask`) + `GEMINI.md` 자동 백트래킹 규칙 + 온디맨드 스킬 2종 (`schema-backtrack-check`, `mysql-explain-check`) + `ModuleBoundaryTest` + `src/test/resources/golden/` 실측 픽스처
+- **원천 분리 & 서빙 원칙**: [ADR-001](adr/adr-001-source-separated-savant-tables.md) — `mlb_teams` 및 Savant 4종(`savant_percentiles`, `savant_sprint_speed`, `savant_oaa`, `savant_arm_strength`)은 출처별 1:1 원천 테이블로 분리하고 `PK LEFT JOIN`으로 즉석 조립한다. `summary_*` 가공 마트 테이블은 `statcast_pitches`(350~400만 행) 실측 병목 시점에만 도입한다.
 - **환경 분리 원칙**: 엔진·버전·문자셋·타임존·스키마는 `dev`/`prod` 동일 유지, 시크릿·포트 노출·데이터 규모·리소스 상한은 Spring 프로파일(`local`/`prod`), `.env.example`, `docker-compose.prod.yml` 오버라이드로 분리

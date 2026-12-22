@@ -1,0 +1,7 @@
+{
+  "teams": [
+    {"id": 119, "name": "Los Angeles Dodgers", "abbreviation": "LAD", "teamCode": "lan", "active": true},
+    {"id": 137, "name": "San Francisco Giants", "abbreviation": "SF", "teamCode": "sfn", "active": true},
+    {"id": 113, "name": "Cincinnati Reds", "abbreviation": "CIN", "teamCode": "cin", "active": true}
+  ]
+}

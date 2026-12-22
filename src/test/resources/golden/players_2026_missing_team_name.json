@@ -1,0 +1,22 @@
+{
+  "people": [
+    {
+      "id": 660271,
+      "fullName": "Shohei Ohtani",
+      "primaryPosition": {"abbreviation": "TWP"},
+      "batSide": {"code": "L"},
+      "pitchHand": {"code": "R"},
+      "currentTeam": {"id": 119, "name": "Los Angeles Dodgers"},
+      "active": true
+    },
+    {
+      "id": 808982,
+      "fullName": "Jung Hoo Lee",
+      "primaryPosition": {"abbreviation": "RF"},
+      "batSide": {"code": "L"},
+      "pitchHand": {"code": "R"},
+      "currentTeam": {"id": 137, "link": "/api/v1/teams/137"},
+      "active": true
+    }
+  ]
+}
