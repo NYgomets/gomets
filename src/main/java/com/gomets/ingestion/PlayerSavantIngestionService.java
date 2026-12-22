@@ -16,10 +16,14 @@ import com.gomets.player.PlayerModels.SeasonStatRecord;
 import com.gomets.player.PlayerSeasonStatsRepository;
 import com.gomets.player.PlayerUpsertService;
 import com.gomets.player.SavantMetricsRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class PlayerSavantIngestionService {
+
+	private static final Logger log = LoggerFactory.getLogger(PlayerSavantIngestionService.class);
 
 	private final ExternalStatsClient client;
 	private final RawSnapshotStore snapshotStore;
@@ -61,7 +65,7 @@ public class PlayerSavantIngestionService {
 			String json = snapshotStore.loadOrFetch(yearKey, "players.json", refresh,
 					() -> client.fetchMlbPlayers(year));
 			List<PlayerSourceRecord> players = SeasonIngestionParsers.parsePlayers(json, teamAbbrMap);
-			return playerUpsertService.upsertPlayers(players);
+			return playerUpsertService.upsertPlayers(players, year);
 		}));
 
 		counts.put("stats_hitting", runWithCheckpoint("mlb_stats_hitting", yearKey, () -> {
@@ -121,14 +125,19 @@ public class PlayerSavantIngestionService {
 				.orElseGet(() -> new IngestionCheckpointEntity(jobName, chunkKey));
 		cp.markRunning();
 		cp = checkpointRepository.saveAndFlush(cp);
+		long startMs = System.currentTimeMillis();
 		try {
 			int count = task.getAsInt();
 			cp.markCompleted(count);
 			checkpointRepository.saveAndFlush(cp);
+			log.info("ingest job={} chunk={} status=COMPLETED rows={} elapsedMs={}",
+					jobName, chunkKey, count, System.currentTimeMillis() - startMs);
 			return count;
 		} catch (RuntimeException ex) {
 			cp.markFailed(ex.getMessage());
 			checkpointRepository.saveAndFlush(cp);
+			log.warn("ingest job={} chunk={} status=FAILED elapsedMs={} error={}",
+					jobName, chunkKey, System.currentTimeMillis() - startMs, ex.getMessage());
 			throw ex;
 		}
 	}

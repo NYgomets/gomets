@@ -24,7 +24,7 @@ public class PlayerUpsertService {
 	}
 
 	@Transactional
-	public int upsertPlayers(List<PlayerSourceRecord> sources) {
+	public int upsertPlayers(List<PlayerSourceRecord> sources, int seasonYear) {
 		if (sources.isEmpty()) {
 			return 0;
 		}
@@ -41,12 +41,12 @@ public class PlayerUpsertService {
 				toSave.add(new PlayerEntity(
 						src.playerId(), src.nameEn(), nameKo, chosung,
 						src.primaryPos(), src.batSide(), src.pitchHand(),
-						src.currentTeamId(), src.currentTeam(), src.active()));
+						src.currentTeamId(), src.currentTeam(), src.active(), seasonYear));
 			} else {
 				entity.updateFromSource(
 						src.nameEn(), nameKo, chosung,
 						src.primaryPos(), src.batSide(), src.pitchHand(),
-						src.currentTeamId(), src.currentTeam(), src.active());
+						src.currentTeamId(), src.currentTeam(), src.active(), seasonYear);
 				toSave.add(entity);
 			}
 		}

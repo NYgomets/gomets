@@ -11,9 +11,11 @@ import com.gomets.player.PlayerModels.SavantOaaRecord;
 import com.gomets.player.PlayerModels.SavantPercentileRecord;
 import com.gomets.player.PlayerModels.SavantRawMetricsResponse;
 import com.gomets.player.PlayerModels.SavantSprintSpeedRecord;
+import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class SavantMetricsRepository {
@@ -100,87 +102,127 @@ public class SavantMetricsRepository {
 		this.jdbcClient = jdbcClient;
 	}
 
+	@Transactional
 	public int batchUpsertPercentiles(List<SavantPercentileRecord> records) {
 		if (records.isEmpty()) {
 			return 0;
 		}
-		jdbcTemplate.batchUpdate(UPSERT_PERCENTILES_SQL, records, 200, (ps, r) -> {
-			ps.setLong(1, r.playerId());
-			ps.setInt(2, r.gameYear());
-			ps.setString(3, r.playerType());
-			setNullableTinyInt(ps, 4, r.xwobaPct());
-			setNullableTinyInt(ps, 5, r.xbaPct());
-			setNullableTinyInt(ps, 6, r.xslgPct());
-			setNullableTinyInt(ps, 7, r.xisoPct());
-			setNullableTinyInt(ps, 8, r.xobpPct());
-			setNullableTinyInt(ps, 9, r.brlPct());
-			setNullableTinyInt(ps, 10, r.brlPercentPct());
-			setNullableTinyInt(ps, 11, r.exitVelocityPct());
-			setNullableTinyInt(ps, 12, r.maxEvPct());
-			setNullableTinyInt(ps, 13, r.hardHitPct());
-			setNullableTinyInt(ps, 14, r.kPct());
-			setNullableTinyInt(ps, 15, r.bbPct());
-			setNullableTinyInt(ps, 16, r.whiffPct());
-			setNullableTinyInt(ps, 17, r.chasePct());
-			setNullableTinyInt(ps, 18, r.armStrengthPct());
-			setNullableTinyInt(ps, 19, r.sprintSpeedPct());
-			setNullableTinyInt(ps, 20, r.oaaPct());
-			setNullableTinyInt(ps, 21, r.batSpeedPct());
-			setNullableTinyInt(ps, 22, r.squaredUpPct());
-			setNullableTinyInt(ps, 23, r.swingLengthPct());
-			setNullableTinyInt(ps, 24, r.xeraPct());
-			setNullableTinyInt(ps, 25, r.fbVelocityPct());
-			setNullableTinyInt(ps, 26, r.fbSpinPct());
-			setNullableTinyInt(ps, 27, r.curveSpinPct());
+		jdbcTemplate.batchUpdate(UPSERT_PERCENTILES_SQL, new BatchPreparedStatementSetter() {
+			@Override
+			public void setValues(PreparedStatement ps, int i) throws SQLException {
+				SavantPercentileRecord r = records.get(i);
+				ps.setLong(1, r.playerId());
+				ps.setInt(2, r.gameYear());
+				ps.setString(3, r.playerType());
+				setNullableTinyInt(ps, 4, r.xwobaPct());
+				setNullableTinyInt(ps, 5, r.xbaPct());
+				setNullableTinyInt(ps, 6, r.xslgPct());
+				setNullableTinyInt(ps, 7, r.xisoPct());
+				setNullableTinyInt(ps, 8, r.xobpPct());
+				setNullableTinyInt(ps, 9, r.brlPct());
+				setNullableTinyInt(ps, 10, r.brlPercentPct());
+				setNullableTinyInt(ps, 11, r.exitVelocityPct());
+				setNullableTinyInt(ps, 12, r.maxEvPct());
+				setNullableTinyInt(ps, 13, r.hardHitPct());
+				setNullableTinyInt(ps, 14, r.kPct());
+				setNullableTinyInt(ps, 15, r.bbPct());
+				setNullableTinyInt(ps, 16, r.whiffPct());
+				setNullableTinyInt(ps, 17, r.chasePct());
+				setNullableTinyInt(ps, 18, r.armStrengthPct());
+				setNullableTinyInt(ps, 19, r.sprintSpeedPct());
+				setNullableTinyInt(ps, 20, r.oaaPct());
+				setNullableTinyInt(ps, 21, r.batSpeedPct());
+				setNullableTinyInt(ps, 22, r.squaredUpPct());
+				setNullableTinyInt(ps, 23, r.swingLengthPct());
+				setNullableTinyInt(ps, 24, r.xeraPct());
+				setNullableTinyInt(ps, 25, r.fbVelocityPct());
+				setNullableTinyInt(ps, 26, r.fbSpinPct());
+				setNullableTinyInt(ps, 27, r.curveSpinPct());
+			}
+
+			@Override
+			public int getBatchSize() {
+				return records.size();
+			}
 		});
 		return records.size();
 	}
 
+	@Transactional
 	public int batchUpsertSprintSpeed(List<SavantSprintSpeedRecord> records) {
 		if (records.isEmpty()) {
 			return 0;
 		}
-		jdbcTemplate.batchUpdate(UPSERT_SPRINT_SQL, records, 200, (ps, r) -> {
-			ps.setLong(1, r.playerId());
-			ps.setInt(2, r.gameYear());
-			ps.setString(3, r.position());
-			ps.setString(4, r.teamAbbr());
-			setNullableInt(ps, 5, r.competitiveRuns());
-			setNullableInt(ps, 6, r.bolts());
-			ps.setBigDecimal(7, r.hpTo1b());
-			ps.setBigDecimal(8, r.sprintSpeed());
+		jdbcTemplate.batchUpdate(UPSERT_SPRINT_SQL, new BatchPreparedStatementSetter() {
+			@Override
+			public void setValues(PreparedStatement ps, int i) throws SQLException {
+				SavantSprintSpeedRecord r = records.get(i);
+				ps.setLong(1, r.playerId());
+				ps.setInt(2, r.gameYear());
+				ps.setString(3, r.position());
+				ps.setString(4, r.teamAbbr());
+				setNullableInt(ps, 5, r.competitiveRuns());
+				setNullableInt(ps, 6, r.bolts());
+				ps.setBigDecimal(7, r.hpTo1b());
+				ps.setBigDecimal(8, r.sprintSpeed());
+			}
+
+			@Override
+			public int getBatchSize() {
+				return records.size();
+			}
 		});
 		return records.size();
 	}
 
+	@Transactional
 	public int batchUpsertOaa(List<SavantOaaRecord> records) {
 		if (records.isEmpty()) {
 			return 0;
 		}
-		jdbcTemplate.batchUpdate(UPSERT_OAA_SQL, records, 200, (ps, r) -> {
-			ps.setLong(1, r.playerId());
-			ps.setInt(2, r.gameYear());
-			ps.setString(3, r.primaryPos());
-			ps.setString(4, r.displayTeamName());
-			setNullableInt(ps, 5, r.outsAboveAverage());
-			setNullableInt(ps, 6, r.fieldingRunsPrevented());
-			setNullableTinyInt(ps, 7, r.actualSuccessRate());
-			setNullableTinyInt(ps, 8, r.adjEstimatedSuccessRate());
+		jdbcTemplate.batchUpdate(UPSERT_OAA_SQL, new BatchPreparedStatementSetter() {
+			@Override
+			public void setValues(PreparedStatement ps, int i) throws SQLException {
+				SavantOaaRecord r = records.get(i);
+				ps.setLong(1, r.playerId());
+				ps.setInt(2, r.gameYear());
+				ps.setString(3, r.primaryPos());
+				ps.setString(4, r.displayTeamName());
+				setNullableInt(ps, 5, r.outsAboveAverage());
+				setNullableInt(ps, 6, r.fieldingRunsPrevented());
+				setNullableTinyInt(ps, 7, r.actualSuccessRate());
+				setNullableTinyInt(ps, 8, r.adjEstimatedSuccessRate());
+			}
+
+			@Override
+			public int getBatchSize() {
+				return records.size();
+			}
 		});
 		return records.size();
 	}
 
+	@Transactional
 	public int batchUpsertArmStrength(List<SavantArmStrengthRecord> records) {
 		if (records.isEmpty()) {
 			return 0;
 		}
-		jdbcTemplate.batchUpdate(UPSERT_ARM_SQL, records, 200, (ps, r) -> {
-			ps.setLong(1, r.playerId());
-			ps.setInt(2, r.gameYear());
-			ps.setString(3, r.primaryPos());
-			setNullableInt(ps, 4, r.totalThrows());
-			ps.setBigDecimal(5, r.armOverall());
-			ps.setBigDecimal(6, r.maxArmStrength());
+		jdbcTemplate.batchUpdate(UPSERT_ARM_SQL, new BatchPreparedStatementSetter() {
+			@Override
+			public void setValues(PreparedStatement ps, int i) throws SQLException {
+				SavantArmStrengthRecord r = records.get(i);
+				ps.setLong(1, r.playerId());
+				ps.setInt(2, r.gameYear());
+				ps.setString(3, r.primaryPos());
+				setNullableInt(ps, 4, r.totalThrows());
+				ps.setBigDecimal(5, r.armOverall());
+				ps.setBigDecimal(6, r.maxArmStrength());
+			}
+
+			@Override
+			public int getBatchSize() {
+				return records.size();
+			}
 		});
 		return records.size();
 	}
