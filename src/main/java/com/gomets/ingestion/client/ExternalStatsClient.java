@@ -1,7 +1,9 @@
 package com.gomets.ingestion.client;
 
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
+import java.time.LocalDate;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -30,7 +32,7 @@ public class ExternalStatsClient {
 				.connectTimeout(Duration.ofSeconds(10))
 				.build();
 		JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(httpClient);
-		factory.setReadTimeout(Duration.ofSeconds(30));
+		factory.setReadTimeout(Duration.ofSeconds(60));
 		return factory;
 	}
 
@@ -68,9 +70,19 @@ public class ExternalStatsClient {
 				+ "&minThrows=50&pos=&team=&csv=true");
 	}
 
+	/**
+	 * Fetches regular-season ({@code hfGT=R|}) pitch-level Statcast CSV for an inclusive date window.
+	 * Note: Baseball Savant enforces a 40,000-row cap per request; callers must chunk dates and guard row counts.
+	 */
+	public String fetchStatcastPitches(LocalDate startDate, LocalDate endDate) {
+		return get("https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfGT=R%7C&hfSea="
+				+ startDate.getYear() + "%7C&player_type=pitcher&game_date_gt=" + startDate
+				+ "&game_date_lt=" + endDate + "&type=details");
+	}
+
 	private String get(String url) {
 		String body = restClient.get()
-				.uri(url)
+				.uri(URI.create(url))
 				.retrieve()
 				.body(String.class);
 		return body == null ? "" : body;

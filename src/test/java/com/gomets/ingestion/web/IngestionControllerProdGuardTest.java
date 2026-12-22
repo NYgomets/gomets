@@ -1,7 +1,7 @@
 package com.gomets.ingestion.web;
 
 import com.gomets.ingestion.service.PlayerSavantIngestionService;
-
+import com.gomets.ingestion.service.StatcastPitchIngestionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -25,6 +25,9 @@ class IngestionControllerProdGuardTest {
 	@MockitoBean
 	private PlayerSavantIngestionService ingestionService;
 
+	@MockitoBean
+	private StatcastPitchIngestionService statcastIngestionService;
+
 	@Test
 	void ingestionControllerIsNotRegisteredInProdProfile() {
 		assertThat(context.getBeansOfType(IngestionController.class)).isEmpty();
@@ -41,9 +44,16 @@ class IngestionControllerLocalValidationTest {
 	@MockitoBean
 	private PlayerSavantIngestionService ingestionService;
 
+	@MockitoBean
+	private StatcastPitchIngestionService statcastIngestionService;
+
 	@Test
 	void outOfRangeYearOnIngestReturns400InLocalProfile() throws Exception {
 		mockMvc.perform(post("/api/admin/ingest/season").param("year", "1900"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.error").value("BAD_REQUEST"));
+
+		mockMvc.perform(post("/api/admin/ingest/statcast").param("year", "2099"))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.error").value("BAD_REQUEST"));
 	}
